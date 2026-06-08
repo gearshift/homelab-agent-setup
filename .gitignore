@@ -1,0 +1,4 @@
+shared/influx.env
+.env
+.DS_Store
+*.bak.*
