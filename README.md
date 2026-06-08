@@ -10,7 +10,6 @@ Designed so that **an AI agent can clone this repo on a fresh host, run one comm
 |-----------|:-----:|:-----:|:-------:|
 | **Telegraf** (system metrics → InfluxDB v2) | ✅ | ✅ | ✅ |
 | **Tailscale** (mesh VPN + service discovery) | ✅ | ✅ | ✅ |
-| **SSH hardening** (key-only, no root) | ✅ | ✅ | — |
 | **Automatic security updates** | ✅ | ✅ | ✅ |
 | **NTP time sync** | ✅ | ✅ | ✅ |
 | **Firewall** (UFW / macOS firewall / Windows Defender Firewall) | ✅ | ✅ | ✅ |

@@ -130,43 +130,14 @@ sudo defaults write /Library/Preferences/com.apple.commerce \
 echo "✓ Auto-updates enabled"
 
 # ══════════════════════════════════════════════════════════
-# 5. SSH hardening (if remote login enabled)
-# ══════════════════════════════════════════════════════════
-SSHD_CONFIG="/etc/ssh/sshd_config"
-if [[ -f "$SSHD_CONFIG" ]]; then
-  echo "→ Hardening SSH..."
-  sudo cp "$SSHD_CONFIG" "${SSHD_CONFIG}.bak.$(date +%s)" 2>/dev/null || true
-  for setting in \
-    "PermitRootLogin no" \
-    "PasswordAuthentication no" \
-    "PubkeyAuthentication yes" \
-    "ChallengeResponseAuthentication no" \
-    "X11Forwarding no" \
-    "MaxAuthTries 3"
-  do
-    key="${setting%% *}"
-    if grep -q "^${key} " "$SSHD_CONFIG" 2>/dev/null; then
-      sudo sed -i '' "s/^${key} .*/${setting}/" "$SSHD_CONFIG" 2>/dev/null || \
-        sudo sed -i "s/^${key} .*/${setting}/" "$SSHD_CONFIG"
-    else
-      echo "$setting" | sudo tee -a "$SSHD_CONFIG" >/dev/null
-    fi
-  done
-  sudo launchctl kickstart -k system/com.openssh.sshd 2>/dev/null || true
-  echo "✓ SSH hardened"
-else
-  echo "⚠ SSH not enabled — skipping SSH hardening"
-fi
-
-# ══════════════════════════════════════════════════════════
-# 6. Firewall
+# 5. Firewall
 # ══════════════════════════════════════════════════════════
 echo "→ Enabling firewall..."
 sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on 2>/dev/null || true
 echo "✓ Firewall enabled"
 
 # ══════════════════════════════════════════════════════════
-# 7. Deploy key
+# 6. Deploy key
 # ══════════════════════════════════════════════════════════
 DEPLOY_KEY="$HOME/.ssh/homelab_deploy_key"
 if [[ ! -f "$DEPLOY_KEY" ]]; then
@@ -199,7 +170,7 @@ else
 fi
 
 # ══════════════════════════════════════════════════════════
-# 8. Auto-update (launchd)
+# 7. Auto-update (launchd)
 # ══════════════════════════════════════════════════════════
 echo "→ Setting up auto-update (every 6 hours)..."
 LAUNCHD_PLIST="$HOME/Library/LaunchAgents/com.homelab.update.plist"
@@ -236,7 +207,7 @@ launchctl load "$LAUNCHD_PLIST"
 echo "✓ Auto-update launchd job installed"
 
 # ══════════════════════════════════════════════════════════
-# 9. Start Telegraf
+# 8. Start Telegraf
 # ══════════════════════════════════════════════════════════
 echo "→ Starting Telegraf..."
 $BREW services start telegraf 2>/dev/null || true

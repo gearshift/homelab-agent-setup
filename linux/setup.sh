@@ -172,48 +172,7 @@ APTEOF
 fi
 
 # ══════════════════════════════════════════════════════════
-# 5. SSH hardening
-# ══════════════════════════════════════════════════════════
-SSHD_CONFIG="/etc/ssh/sshd_config"
-if [[ -f "$SSHD_CONFIG" ]]; then
-  echo "→ Hardening SSH..."
-
-  # Backup original
-  cp "$SSHD_CONFIG" "${SSHD_CONFIG}.bak.$(date +%s)"
-
-  # Apply changes if not already set
-  for setting in \
-    "PermitRootLogin no" \
-    "PasswordAuthentication no" \
-    "PubkeyAuthentication yes" \
-    "ChallengeResponseAuthentication no" \
-    "UsePAM yes" \
-    "X11Forwarding no" \
-    "MaxAuthTries 3"
-  do
-    key="${setting%% *}"
-    if grep -q "^${key} " "$SSHD_CONFIG"; then
-      sed -i "s/^${key} .*/${setting}/" "$SSHD_CONFIG"
-    elif grep -q "^#${key} " "$SSHD_CONFIG"; then
-      sed -i "s/^#${key} .*/${setting}/" "$SSHD_CONFIG"
-    else
-      echo "$setting" >> "$SSHD_CONFIG"
-    fi
-  done
-
-  # Restart SSH if config changed
-  if systemctl is-active --quiet sshd 2>/dev/null; then
-    systemctl restart sshd
-  elif systemctl is-active --quiet ssh 2>/dev/null; then
-    systemctl restart ssh
-  fi
-  echo "✓ SSH hardened"
-else
-  echo "⚠ sshd_config not found — skipping SSH hardening"
-fi
-
-# ══════════════════════════════════════════════════════════
-# 6. UFW (firewall) — basic defaults
+# 5. UFW (firewall) — basic defaults
 # ══════════════════════════════════════════════════════════
 if command -v ufw &>/dev/null; then
   echo "→ Configuring UFW..."
@@ -228,7 +187,7 @@ else
 fi
 
 # ══════════════════════════════════════════════════════════
-# 7. Deploy key for git pulls (auto-update)
+# 6. Deploy key for git pulls (auto-update)
 # ══════════════════════════════════════════════════════════
 DEPLOY_KEY="$HOME/.ssh/homelab_deploy_key"
 if [[ ! -f "$DEPLOY_KEY" ]]; then
@@ -264,7 +223,7 @@ else
 fi
 
 # ══════════════════════════════════════════════════════════
-# 8. Auto-update timer (systemd)
+# 7. Auto-update timer (systemd)
 # ══════════════════════════════════════════════════════════
 echo "→ Setting up auto-update timer (every 6 hours)..."
 
@@ -304,7 +263,7 @@ systemctl enable --now homelab-update.timer
 echo "✓ Auto-update timer enabled (runs every 6h)"
 
 # ══════════════════════════════════════════════════════════
-# 9. Start Telegraf
+# 8. Start Telegraf
 # ══════════════════════════════════════════════════════════
 echo "→ Starting Telegraf..."
 systemctl enable --now telegraf 2>/dev/null || true
